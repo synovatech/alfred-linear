@@ -15,7 +15,8 @@ function makeMockIssue(overrides: Record<string, unknown> = {}) {
     createdAt: new Date('2026-05-10'),
     state: Promise.resolve({ name: 'In Progress' }),
     assignee: Promise.resolve({ displayName: 'Adam Horner' }),
-    team: Promise.resolve({ name: 'Kindred' }),
+    team: Promise.resolve({ name: 'Kindred', key: 'KIN' }),
+    project: Promise.resolve({ name: 'Auth Revamp', url: 'https://linear.app/kindred/project/auth-revamp-abc123' }),
     attachments: vi.fn().mockResolvedValue({ nodes: [] }),
     children: vi.fn().mockResolvedValue({ nodes: [] }),
     labels: vi.fn().mockResolvedValue({ nodes: [] }),
@@ -55,6 +56,45 @@ describe('getIssueDetail', () => {
     } as any);
     const md = await getIssueDetail('KIN-1');
     expect(md).toContain('JWT token expires');
+  });
+
+  it('links the team to its Linear page', async () => {
+    vi.mocked(getClient).mockResolvedValue({
+      issues: vi.fn().mockResolvedValue({ nodes: [makeMockIssue()] }),
+    } as any);
+    const md = await getIssueDetail('KIN-1');
+    expect(md).toContain('* **Team:** [Kindred](https://linear.app/kindred/team/KIN/active)');
+  });
+
+  it('shows the linked project directly after the team', async () => {
+    vi.mocked(getClient).mockResolvedValue({
+      issues: vi.fn().mockResolvedValue({ nodes: [makeMockIssue()] }),
+    } as any);
+    const lines = (await getIssueDetail('KIN-1')).split('\n');
+    const teamIdx = lines.findIndex((l) => l.startsWith('* **Team:**'));
+    expect(lines[teamIdx + 1]).toBe(
+      '* **Project:** [Auth Revamp](https://linear.app/kindred/project/auth-revamp-abc123)',
+    );
+  });
+
+  it('shows (None) when the issue has no project', async () => {
+    vi.mocked(getClient).mockResolvedValue({
+      issues: vi.fn().mockResolvedValue({ nodes: [makeMockIssue({ project: Promise.resolve(undefined) })] }),
+    } as any);
+    const md = await getIssueDetail('KIN-1');
+    expect(md).toContain('* **Project:** (None)');
+  });
+
+  it('shows (None) when the project lookup fails, and still renders the rest', async () => {
+    // Lazy getter: the rejection is only created when the code reads `project`, so it is handled at once.
+    const issue = makeMockIssue();
+    Object.defineProperty(issue, 'project', { get: () => Promise.reject(new Error('boom')) });
+    vi.mocked(getClient).mockResolvedValue({
+      issues: vi.fn().mockResolvedValue({ nodes: [issue] }),
+    } as any);
+    const md = await getIssueDetail('KIN-1');
+    expect(md).toContain('* **Project:** (None)');
+    expect(md).toContain('* **Status:** In Progress');
   });
 
   it('shows placeholder when description is absent', async () => {

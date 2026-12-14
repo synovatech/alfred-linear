@@ -15,10 +15,11 @@ export async function getIssueDetail(identifier: string): Promise<string> {
   // Kick off the Activity fetches now so they overlap the other lookups; it never rejects.
   const activity = renderActivity(issue);
 
-  const [state, assignee, team, attachmentsConn, childrenConn, labelsConn] = await Promise.all([
+  const [state, assignee, team, project, attachmentsConn, childrenConn, labelsConn] = await Promise.all([
     issue.state,
     issue.assignee,
     issue.team,
+    issue.project?.catch(() => undefined),
     issue.attachments(),
     issue.children(),
     issue.labels(),
@@ -37,11 +38,17 @@ export async function getIssueDetail(identifier: string): Promise<string> {
     )
   ).sort((a, b) => a.localeCompare(b));
 
+  // Team has no `url` in the SDK; derive it from the issue URL's workspace prefix.
+  const workspaceUrl = issue.url.slice(0, issue.url.indexOf('/issue/'));
+  const teamText = team ? `[${team.name}](${workspaceUrl}/team/${team.key}/active)` : 'Unknown';
+  const projectText = project ? `[${project.name}](${project.url})` : '(None)';
+
   const lines: string[] = [
     `# ${issue.identifier}`,
     `# ${issue.title}`,
     '',
-    `* **Team:** ${team?.name ?? 'Unknown'}`,
+    `* **Team:** ${teamText}`,
+    `* **Project:** ${projectText}`,
     `* **Updated:** ${issue.updatedAt.toLocaleDateString('en-GB')}`,
     `* **Status:** ${state?.name ?? 'Unknown'}`,
     `* **Assignee:** ${assignee?.displayName ?? 'Unassigned'}`,
