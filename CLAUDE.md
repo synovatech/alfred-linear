@@ -118,7 +118,7 @@ If you have unsaved Alfred UI changes, run `npm run sync` **before** `npm run bu
 
 ## Testing conventions
 
-All tests mock `../../src/linear` with `{ getClient: vi.fn() }`. The mock client needs all methods used by the command under test (`issues`, `attachments`, `children`, etc.). `makeMockIssue()` in `detail.test.ts` is the reference for what shape the SDK returns; it also needs `history` and `comments` (connections with `pageInfo`) and `creator`. `vitest.config.mts` sets `TZ=UTC` so Activity timestamps are deterministic.
+All tests mock `../../src/linear` with `{ getClient: vi.fn() }`. The mock client needs all methods used by the command under test (`issues`, `attachments`, `children`, etc.). `makeMockIssue()` in `detail.test.ts` is the reference for what shape the SDK returns; it also needs `history` and `comments` (connections with `pageInfo`), `creator`, `project`, and a `team` with `key`. `vitest.config.mts` sets `TZ=UTC` so Activity timestamps are deterministic.
 
 ---
 
