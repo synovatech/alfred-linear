@@ -76,3 +76,7 @@ The expression is evaluated by Actions before the shell runs, so the step is `[ 
 ## Left to the builder
 
 Nothing beyond the YAML above and the two comment/doc sentences.
+
+## Rulings during implementation
+
+- The plan's first check counted every `name: CI` line, which also matched the workflow's own top-level `name: CI`; the implementer renamed the workflow to satisfy it. Ruled: the workflow stays named `CI` (KIN-932 calls the workflow `CI`), and the check counts only job names (`^    name: CI$`). Reverted in a follow-up commit; the plan's check is corrected.

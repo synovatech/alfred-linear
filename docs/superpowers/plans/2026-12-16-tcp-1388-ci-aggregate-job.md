@@ -37,7 +37,7 @@ linear: TCP-1388
 
 **Interfaces:** none (single task).
 
-- [ ] **Step 1: Write the failing check**
+- [x] **Step 1: Write the failing check**
 
 Run, from the worktree root:
 
@@ -45,14 +45,14 @@ Run, from the worktree root:
 actionlint .github/workflows/ci.yml && \
 grep -Eq '^  checks:$' .github/workflows/ci.yml && \
 grep -Eq '^    name: CI$' .github/workflows/ci.yml && \
-[ "$(grep -c 'name: CI$' .github/workflows/ci.yml)" = 1 ] && \
+[ "$(grep -c '^    name: CI$' .github/workflows/ci.yml)" = 1 ] && \
 ! grep -Ev '^[[:space:]]*#' .github/workflows/ci.yml | grep -Eq 'paths(-ignore)?:' && \
 ! grep -q "isn't a required check\|Not a required check" .github/workflows/ci.yml CLAUDE.md && echo PASS
 ```
 
 Expected now: no `PASS` (fails at the `checks:` grep).
 
-- [ ] **Step 2: Edit `ci.yml`**
+- [x] **Step 2: Edit `ci.yml`**
 
 1. Job id `ci:` → `checks:` (nothing else in that job).
 2. Append, after the `checks` job (blank line between):
@@ -78,12 +78,12 @@ Expected now: no `PASS` (fails at the `checks:` grep).
 # won't approve a PR unless CI is green after the last push.
 ```
 
-- [ ] **Step 3: Edit `CLAUDE.md`**
+- [x] **Step 3: Edit `CLAUDE.md`**
 
 In the Commands paragraph, replace `It isn't a required check, but Autoapprove won't approve a PR unless it's green.` with:
 `Its last job, \`CI\`, passes only when every other job did; it's the required check (with \`Review Gate\`) once the org ruleset adds it (KIN-932). Add any new job to \`CI\`'s \`needs:\`. Autoapprove won't approve a PR unless CI is green.`
 
-- [ ] **Step 4: Run the check and the shell truth test**
+- [x] **Step 4: Run the check and the shell truth test**
 
 Run the Step 1 command. Expected: `PASS`.
 
@@ -91,7 +91,7 @@ Then: `[ "true" = true ] && echo ok-pass; [ "false" = true ] || echo ok-fail` �
 
 Then `make check < /dev/null` → all tests pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add .github/workflows/ci.yml CLAUDE.md
