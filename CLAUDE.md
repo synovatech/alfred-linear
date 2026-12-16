@@ -15,7 +15,7 @@ npm run sync      # pull Alfred UI edits back: workflow-folder/{info.plist,icon.
 npm run typecheck # tsc --noEmit
 ```
 
-The baseline checks are `make check`. There's no lint step and no env file; tests need no network or running services. CI (`.github/workflows/ci.yml`) runs `make setup`, `make check` and `npm run build` on every PR. It isn't a required check, but Autoapprove won't approve a PR unless it's green.
+The baseline checks are `make check`. There's no lint step and no env file; tests need no network or running services. CI (`.github/workflows/ci.yml`) runs `make setup`, `make check` and `npm run build` on every PR. Its last job, `CI`, passes only when every other job did; it's the required check (with `Review Gate`) once the org ruleset adds it (KIN-932). Add any new job to `CI`'s `needs:`. Autoapprove won't approve a PR unless CI is green.
 
 **Worktrees and the live workflow.** `workflow-folder` is a tracked symlink to the installed Alfred workflow, so it points at the same live folder from every checkout. `npm run build` only installs into it from the main checkout; in a linked worktree (or anywhere the symlink target is missing, such as CI) it builds into `dist/workflow/` instead. Never run `npm run sync` from a worktree: it copies the live workflow's files over the branch's `workflow/`.
 

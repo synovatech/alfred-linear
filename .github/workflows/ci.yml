@@ -1,5 +1,7 @@
-# Not a required check (the org ruleset only requires Review Gate): Autoapprove
-# won't approve a PR unless CI is green after the last push.
+# The `CI` job (last) fails unless every other job succeeded. It becomes a
+# required check, with Review Gate, once KIN-932's org ruleset change lands.
+# Never add a `paths:` filter, or the required check won't report on some PRs.
+# Autoapprove also won't approve a PR unless CI is green after the last push.
 name: CI
 
 on:
@@ -9,7 +11,7 @@ on:
     branches: [main]
 
 jobs:
-  ci:
+  checks:
     name: Typecheck, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -30,3 +32,13 @@ jobs:
       # No Alfred workflow here, so build.mjs writes to dist/workflow/.
       - name: Build
         run: npm run build
+
+  # Required check (with Review Gate) once KIN-932's org ruleset change lands.
+  # Keep this job last, and add every other job in this file to `needs`.
+  ci:
+    name: CI
+    if: always()
+    needs: [checks]
+    runs-on: ubuntu-latest
+    steps:
+      - run: '[ "${{ !contains(needs.*.result, ''failure'') && !contains(needs.*.result, ''cancelled'') && !contains(needs.*.result, ''skipped'') }}" = true ]'
