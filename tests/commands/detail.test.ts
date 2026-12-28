@@ -50,6 +50,31 @@ describe('getIssueDetail', () => {
     expect(md).toContain('Kindred');
   });
 
+  it.each([
+    ['shows the delegate after the assignee', { delegate: Promise.resolve({ name: 'Autofix', displayName: 'autofix' }) }, 'Adam Horner — Autofix'],
+    [
+      'shows the delegate on an unassigned issue',
+      { assignee: undefined, delegate: Promise.resolve({ name: 'Autofix', displayName: 'autofix' }) },
+      'Unassigned — Autofix',
+    ],
+    ['shows only the assignee when there is no delegate', {}, 'Adam Horner'],
+  ])('%s', async (_name, overrides, expected) => {
+    vi.mocked(getClient).mockResolvedValue({
+      issues: vi.fn().mockResolvedValue({ nodes: [makeMockIssue(overrides)] }),
+    } as any);
+    const md = await getIssueDetail('KIN-1');
+    expect(md.split('\n')).toContain(`* **Assignee:** ${expected}`);
+  });
+
+  it('still renders when the delegate lookup fails', async () => {
+    const issue = makeMockIssue({ delegate: Promise.reject(new Error('nope')) });
+    vi.mocked(getClient).mockResolvedValue({
+      issues: vi.fn().mockResolvedValue({ nodes: [issue] }),
+    } as any);
+    const md = await getIssueDetail('KIN-1');
+    expect(md.split('\n')).toContain('* **Assignee:** Adam Horner');
+  });
+
   it('includes description body', async () => {
     vi.mocked(getClient).mockResolvedValue({
       issues: vi.fn().mockResolvedValue({ nodes: [makeMockIssue()] }),
