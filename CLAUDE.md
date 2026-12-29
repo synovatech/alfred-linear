@@ -21,6 +21,9 @@ The baseline checks are `make check`. There's no lint step and no env file; test
 
 ## Linear
 - Project: Alfred Linear — https://linear.app/synovatech/project/alfred-linear-9e8ed2cbcc32
+- Product Owner: Adam Horner (adamhorner)
+- Product Builder: Adam Horner (adamhorner)
+- Product Architect: Adam Horner (adamhorner)
 
 ## Repository layout
 
