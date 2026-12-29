@@ -34,12 +34,12 @@ linear: TCP-1407
 
 **Interfaces:** none.
 
-- [ ] **Step 1: Confirm the check fails before the edit**
+- [x] **Step 1: Confirm the check fails before the edit**
 
 Run: `grep -cE '^- Product (Owner|Builder|Architect): ' CLAUDE.md`
 Expected: `0` (exit 1)
 
-- [ ] **Step 2: Insert the three lines directly after the `- Project:` line**
+- [x] **Step 2: Insert the three lines directly after the `- Project:` line**
 
 ```
 - Product Owner: Adam Horner (adamhorner)
@@ -47,14 +47,14 @@ Expected: `0` (exit 1)
 - Product Architect: Adam Horner (adamhorner)
 ```
 
-- [ ] **Step 3: Verify**
+- [x] **Step 3: Verify**
 
 Run: `grep -cE '^- Product (Owner|Builder|Architect): ' CLAUDE.md` → `3`.
 Run: `sed -n '/^## Linear$/,/^## /p' CLAUDE.md` → the Project line followed by the three role lines, then a blank line and `## Repository layout`.
 Run: `git diff --numstat origin/main -- CLAUDE.md` → `3	0	CLAUDE.md` (three added lines, none removed).
 Run: `make check` → passes.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add CLAUDE.md

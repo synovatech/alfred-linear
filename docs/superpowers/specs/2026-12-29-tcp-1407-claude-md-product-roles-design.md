@@ -40,3 +40,4 @@ The Autobots will read who holds each product role from the `## Linear` section 
 ## Assumptions
 
 - None beyond the ticket. There is no Spec line and no linked Notion page. This is a docs-only change: `make check` still passes, and no tests are needed because no behaviour changes.
+- Ruling made during the build: the per-task review is also the final whole-branch review, because the branch is one 3-line `CLAUDE.md` edit plus these docs.
